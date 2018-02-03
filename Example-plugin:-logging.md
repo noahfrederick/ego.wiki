@@ -15,8 +15,23 @@ Ego.plugin do |robot|
     @loggers = {}
   end
 
+  robot.on_status do
+    if @loggers.empty?
+      puts 'no logs active'
+    end
+
+    @loggers.each do |name, logger|
+      printf(
+        "%s log is active (%s)\n",
+        name,
+        logger.path
+      )
+    end
+  end
+
   robot.provide :log do |name = :ego|
-    @loggers[name] ||= RobotLogger.new(name).logger
+    @loggers[name] ||= RobotLogger.new(name)
+    @loggers[name].logger
   end
 
   class RobotLogger
