@@ -12,9 +12,9 @@ Ego.plugin do |robot|
     /^remember(?: that)?\s+(?<term>(?:the )?.+?) are (?<definition>.+)/i => 7,
     /^(?<term>(?:a |an |the )?.+?) is (?<definition>.+)/i => 2,
     /^(?<term>(?:the )?.+?) are (?<definition>.+)/i => 2,
-  ) do |params|
-    memory.store(params[:term], params[:definition])
-    say "Okay, I'll remember that about %s.", params[:term]
+  ) do |term, defintion|
+    memory.store(term, definition)
+    say "Okay, I'll remember that about %s.", term
   end
 
   robot.can 'recall facts'
@@ -22,21 +22,12 @@ Ego.plugin do |robot|
   robot.on(
     /^tell me about\s+(?<term>.+)/i => 5,
     /^(?<qword>what|who) (?<number>is|are)\s+(?<term>.+)/i => 5,
-  ) do |params|
-    definition = memory.retrieve(params[:term])
-
-    if params.names.include?('number')
-      number = params[:number]
-    elsif params[:term][-1] == 's'
-      number = 'are'
-    else
-      number = 'is'
-    end
+  ) do |term, number = 'is', qword = 'what'|
+    definition = memory.retrieve(term)
 
     if definition
-      say '%s %s %s.', params[:term], number, definition
+      say '%s %s %s.', term, number, definition
     else
-      qword = params.names.include?('qword') ? params[:qword] : 'what'
       say "I don't know %s that is.", qword
     end
   end
@@ -46,9 +37,9 @@ Ego.plugin do |robot|
   robot.on(
     /^forget(?: that| about)?\s+(?<term>(?:a |an |the )?.+)/i => 7,
     /^forget(?: that| what)\s+(?<term>(?:a |an |the )?.+)\s+(?:is|are)/i => 7,
-  ) do |params|
-    memory.destroy!(params[:term])
-    say "Okay, I already forgot about %s.", params[:term]
+  ) do |term|
+    memory.destroy!(term)
+    say "Okay, I already forgot about %s.", term
   end
 
   robot.on_ready do
@@ -61,11 +52,28 @@ Ego.plugin do |robot|
     end
   end
 
+  robot.on_status do
+    if @memory_stores.empty?
+      puts 'no memory stores loaded'
+    end
+
+    @memory_stores.each do |name, store|
+      printf(
+        "%s memory store loaded from %s (%i terms)\n",
+        name,
+        store.path,
+        store.contents.count
+      )
+    end
+  end
+
   robot.provide :memory do |name = :default|
     @memory_stores[name] ||= RobotStorage.new(name)
   end
 
   class RobotStorage
+    attr_reader :contents
+
     def initialize(name)
       require 'yaml'
 
