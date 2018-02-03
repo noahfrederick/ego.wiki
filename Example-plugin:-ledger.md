@@ -5,11 +5,11 @@ Adds integration with [ledger](https://www.ledger-cli.org/), the double-entry ac
 Ego.plugin do |robot|
   robot.can 'report how much money you owe/are owed'
 
-  robot.on(/^how much(?: money)? (?:(?:do I owe|am I owed by) (?<who>\w+)|does (?<who>\w+) owe|do I owe|am I owed)/i) do |params|
+  robot.on(/^how much(?: money)? (?:(?:do I owe|am I owed by) (?<who>\w+)|does (?<who>\w+) owe|do I owe|am I owed)/i) do |who|
     args = ['ledger', 'balance', '--permissive']
 
-    if params[:who]
-      args << "^Liabilities:.*#{params[:who]}"
+    if who
+      args << "^Liabilities:.*#{who}"
     else
       args << "^Liabilities"
     end
@@ -20,16 +20,16 @@ Ego.plugin do |robot|
 
   robot.can 'report on spending in a category and/or period of time'
 
-  robot.on(/^how much(?: money)? did I spend( on (?<cat>\w+))?(?<period> ((this|last) (week|month|quarter|year)|today|yesterday))?/i) do |params|
+  robot.on(/^how much(?: money)? did I spend( on (?<cat>\w+))?(?<period> ((this|last) (week|month|quarter|year)|today|yesterday))?/i) do |cat, period|
     args = ['ledger', 'balance', '--permissive']
 
-    if params[:period]
+    if period
       args << '--period'
-      args << params[:period]
+      args << period
     end
 
-    if params[:cat]
-      args << "^Expenses:.*#{params[:cat]}"
+    if cat
+      args << "^Expenses:.*#{cat}"
     else
       args << '^Expenses'
     end
