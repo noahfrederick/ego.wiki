@@ -12,7 +12,7 @@ Ego.plugin do |robot|
     /^remember(?: that)?\s+(?<term>(?:the )?.+?) are (?<definition>.+)/i => 7,
     /^(?<term>(?:a |an |the )?.+?) is (?<definition>.+)/i => 2,
     /^(?<term>(?:the )?.+?) are (?<definition>.+)/i => 2,
-  ) do |term, defintion|
+  ) do |term, definition|
     memory.store(term, definition)
     say "Okay, I'll remember that about %s.", term
   end
